@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Vastra</string>
+    <string name="widget_desc">Search, speak or ask Helix from your home screen</string>
+    <string name="tile_private">Private tab</string>
+</resources>

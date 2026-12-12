@@ -1,0 +1,312 @@
+const CORE_TOOL_NAMES = Object.freeze([
+  'tab.list', 'tab.create', 'tab.activate', 'navigation.go', 'navigation.back',
+  'navigation.reload', 'page.get_state', 'page.get_visible_text',
+  'task.find_and_click', 'task.find_and_type', 'task.open', 'task.wait',
+  'task.verify', 'wait.for_load', 'assert.page_loaded', 'diagnostics.check_page',
+  'recovery.refresh_page', 'recovery.reacquire_element',
+  'webmcp.list_tools', 'webmcp.call_tool',
+]);
+
+const TOOL_CARDS = Object.freeze({
+  'tab.list': { purpose: 'List tabs and stable IDs.', args: '{}' },
+  'tab.create': { purpose: 'Open a new web or Vastra tab.', args: '{"url":"https://example.com"}' },
+  'tab.activate': { purpose: 'Switch to a tab.', args: '{"id":"tab-id"}' },
+  'tab.close': { purpose: 'Close one tab.', args: '{"id":"tab-id"}' },
+  'tab.duplicate': { purpose: 'Duplicate the current tab.', args: '{}' },
+  'navigation.go': { purpose: 'Navigate the current tab.', args: '{"url":"https://example.com"}' },
+  'navigation.back': { purpose: 'Go back.', args: '{}' },
+  'navigation.reload': { purpose: 'Reload the current page.', args: '{}' },
+  'navigation.wait_for_url': { purpose: 'Wait until URL contains a value.', args: '{"url":"example.com","timeout":15000}' },
+  'page.get_state': { purpose: 'Read URL, title, loading and viewport state.', args: '{}' },
+  'page.get_visible_text': { purpose: 'Read visible page text.', args: '{}' },
+  'page.get_selection': { purpose: 'Read the user-selected text.', args: '{}' },
+  'page.get_links': { purpose: 'List page links.', args: '{}' },
+  'page.get_headings': { purpose: 'List page headings.', args: '{}' },
+  'page.get_tables': { purpose: 'Read tables.', args: '{}' },
+  'page.get_forms': { purpose: 'List forms.', args: '{}' },
+  'task.open': { purpose: 'Open a URL; use newTab true when needed.', args: '{"url":"https://example.com","newTab":true}' },
+  'task.search': { purpose: 'Search Google in a new tab.', args: '{"query":"search words"}' },
+  'task.find': { purpose: 'Find a semantic target.', args: '{"query":"Continue"}' },
+  'task.find_and_click': { purpose: 'Find and click visible text.', args: '{"query":"Continue"}' },
+  'task.find_and_type': { purpose: 'Find a field and replace its value.', args: '{"query":"Email","text":"user@example.com"}' },
+  'task.wait': { purpose: 'Wait for current page load.', args: '{"timeout":15000}' },
+  'task.verify': { purpose: 'Verify text, URL or selector.', args: '{"text":"Success"}' },
+  'semantic.find_action': { purpose: 'Find an action semantically.', args: '{"query":"continue checkout"}' },
+  'locator.by_role': { purpose: 'Find elements by accessible role.', args: '{"selector":"button"}' },
+  'locator.by_label': { purpose: 'Find a control by label.', args: '{"selector":"Email"}' },
+  'locator.by_placeholder': { purpose: 'Find a field by placeholder.', args: '{"selector":"Search"}' },
+  'interaction.click': { purpose: 'Click an observed element or semantic selector.', args: '{"elementId":"vstr-el-1"}' },
+  'interaction.fill': { purpose: 'Replace text in an observed field.', args: '{"elementId":"vstr-el-2","text":"value"}' },
+  'interaction.select': { purpose: 'Select a native option.', args: '{"elementId":"vstr-el-3","value":"option-value"}' },
+  'forms.get_fields': { purpose: 'Inspect fields before filling.', args: '{}' },
+  'forms.get_required_fields': { purpose: 'List required fields.', args: '{}' },
+  'forms.autofill': { purpose: 'Fill several fields by label/name.', args: '{"values":{"Email":"user@example.com","Name":"User"}}' },
+  'forms.validate': { purpose: 'Validate forms without submitting.', args: '{}' },
+  'forms.get_errors': { purpose: 'Read validation errors.', args: '{}' },
+  'forms.submit': { purpose: 'Submit a form; approval is required.', args: '{"selector":"form"}' },
+  'extract.visible_text': { purpose: 'Extract visible text.', args: '{}' },
+  'extract.links': { purpose: 'Extract links.', args: '{}' },
+  'extract.tables': { purpose: 'Extract structured tables.', args: '{}' },
+  'extract.article': { purpose: 'Extract an article.', args: '{}' },
+  'extract.product': { purpose: 'Extract product title, price and description.', args: '{}' },
+  'extract.pdf': { purpose: 'Extract page-numbered text and metadata from the current PDF.', args: '{"maxPages":120}' },
+  'extract.document': { purpose: 'Extract a web-hosted PDF document for analysis.', args: '{"maxPages":120}' },
+  'extract.search_results': { purpose: 'Extract search results.', args: '{}' },
+  'search.open_result': { purpose: 'Open a zero-based search result.', args: '{"index":0}' },
+  'wait.for_load': { purpose: 'Wait for page load.', args: '{"timeout":15000}' },
+  'wait.for_element_visible': { purpose: 'Wait for a target.', args: '{"selector":"text=Continue","timeout":10000}' },
+  'assert.page_loaded': { purpose: 'Check page is loaded.', args: '{}' },
+  'assert.text_contains': { purpose: 'Verify visible text.', args: '{"text":"Success"}' },
+  'assert.url_contains': { purpose: 'Verify current URL.', args: '{"url":"example.com"}' },
+  'screenshot.capture': { purpose: 'Capture current web tab as a data URL.', args: '{}' },
+  'scroll.down': { purpose: 'Scroll down.', args: '{}' },
+  'scroll.to_bottom': { purpose: 'Scroll to page bottom.', args: '{}' },
+  'scroll.to_element': { purpose: 'Scroll to an observed element.', args: '{"elementId":"vstr-el-1"}' },
+  'downloads.list': { purpose: 'List downloads.', args: '{}' },
+  'downloads.start': { purpose: 'Start a download; approval is required.', args: '{"url":"https://example.com/file.zip"}' },
+  'downloads.wait_for_complete': { purpose: 'Wait for a download.', args: '{"downloadId":"download-id","timeout":60000}' },
+  'uploads.select_file': { purpose: 'Ask user to choose a file; approval is required.', args: '{"elementId":"vstr-el-1"}' },
+  'media.list': { purpose: 'List audio/video elements.', args: '{}' },
+  'media.play': { purpose: 'Play first or indexed media.', args: '{"index":0}' },
+  'media.pause': { purpose: 'Pause media.', args: '{"index":0}' },
+  'media.set_volume': { purpose: 'Set media volume from 0 to 1.', args: '{"index":0,"volume":0.5}' },
+  'media.get_metadata': { purpose: 'Read media title, author, description, URL, and duration.', args: '{}' },
+  'media.get_transcript': { purpose: 'Extract transcript/captions for media understanding.', args: '{"language":"en"}' },
+  'media.get_chapters': { purpose: 'Extract available timestamped chapters.', args: '{}' },
+  'bookmarks.list': { purpose: 'List bookmarks.', args: '{}' },
+  'bookmarks.add': { purpose: 'Bookmark a URL.', args: '{"url":"https://example.com","title":"Example"}' },
+  'history.list': { purpose: 'List browsing history.', args: '{}' },
+  'history.search': { purpose: 'Search history.', args: '{"query":"example"}' },
+  'window.maximize': { purpose: 'Maximize Vastra window.', args: '{}' },
+  'window.restore': { purpose: 'Restore Vastra window.', args: '{}' },
+  'security.get_state': { purpose: 'Read page security state.', args: '{}' },
+  'performance.get_metrics': { purpose: 'Read page performance metrics.', args: '{}' },
+  'console.get_errors': { purpose: 'Read recent console errors.', args: '{}' },
+  'diagnostics.check_page': { purpose: 'Diagnose the current page.', args: '{}' },
+  'monitor.list': { purpose: 'List persistent Helix page monitors.', args: '{}' },
+  'monitor.create': { purpose: 'Create a persistent page, price, text, or availability monitor.', args: '{"url":"https://example.com","title":"Example","condition":"change|contains|price_below|availability","target":"optional","intervalMinutes":60}' },
+  'monitor.run': { purpose: 'Check one monitor now.', args: '{"id":"monitor-id"}' },
+  'monitor.pause': { purpose: 'Pause one monitor.', args: '{"id":"monitor-id"}' },
+  'monitor.resume': { purpose: 'Resume one monitor.', args: '{"id":"monitor-id"}' },
+  'monitor.delete': { purpose: 'Delete one monitor.', args: '{"id":"monitor-id"}' },
+  'whatsapp.get_status': { purpose: 'Check whether WhatsApp Web is open and signed in.', args: '{}' },
+  'whatsapp.open_chat': { purpose: 'Open a chat without reading or sending.', args: '{"query":"Contact name or phone"}' },
+  'whatsapp.read_chat': { purpose: 'Read recent messages in the open chat; approval is required.', args: '{"limit":20}' },
+  'whatsapp.draft_message': { purpose: 'Place a message in the composer without sending.', args: '{"query":"Contact name","text":"Draft text"}' },
+  'whatsapp.send_message': { purpose: 'Send a message; approval is always required.', args: '{"query":"Contact name","text":"Message text"}' },
+  'recovery.refresh_page': { purpose: 'Refresh after a page failure.', args: '{}' },
+  'recovery.reacquire_element': { purpose: 'Reacquire a detached element.', args: '{"elementId":"vstr-el-1"}' },
+  'accessibility.find_by_name': { purpose: 'Find accessible nodes by name.', args: '{"name":"Continue"}' },
+  'webmcp.list_tools': { purpose: 'Discover structured tools registered by the current page.', args: '{}' },
+  'webmcp.call_tool': { purpose: 'Execute a discovered structured page tool; approval is required.', args: '{"name":"tool_name","input":{}}' },
+});
+
+const SKILLS = Object.freeze([
+  {
+    id: 'webmcp', title: 'Structured website tools',
+    description: 'Prefer explicit website-declared WebMCP tools over brittle visual actuation.',
+    triggers: [/\b(webmcp|website tool|structured tool|agent[- ]friendly site|declared tool)\b/i],
+    namespaces: ['webmcp', 'page', 'assert'],
+    tools: ['webmcp.list_tools', 'webmcp.call_tool', 'page.get_state'],
+    recipe: ['Discover the currently registered tools.', 'Match the user goal to the tool description and JSON schema.', 'Request approval before invocation.', 'Execute with the minimum valid input.', 'Re-observe the page and verify the visible result.'],
+  },
+  {
+    id: 'whatsapp', title: 'WhatsApp Web',
+    description: 'Open chats, read approved context, draft, and send only after explicit approval.',
+    triggers: [/\bwhats?app|message (?:him|her|them)|open chat|send (?:him|her|them)\b/i],
+    namespaces: ['whatsapp', 'tab', 'navigation', 'wait'],
+    tools: ['whatsapp.get_status', 'whatsapp.open_chat', 'whatsapp.read_chat', 'whatsapp.draft_message', 'whatsapp.send_message'],
+    recipe: ['Check WhatsApp status first.', 'If signed out, ask the user to scan the QR code and stop.', 'Open the requested chat by exact visible name or phone.', 'Draft without sending when review is requested.', 'Reading private messages and sending always require approval.', 'Verify the open chat and send result; never claim delivery or reading status.'],
+  },
+  {
+    id: 'monitoring', title: 'Recurring monitors',
+    description: 'Watch public pages for changes, text, price thresholds, or availability and notify the user.',
+    triggers: [/\b(repeat|recurring|every (?:monday|day|week|hour)|monitor|watch|tell me when|price drop|drops below|back in stock|availability|major update)\b/i],
+    namespaces: ['monitor', 'page', 'extract'],
+    tools: ['monitor.list', 'monitor.create', 'monitor.run', 'monitor.pause', 'monitor.resume', 'monitor.delete'],
+    recipe: ['Choose change, contains, price_below, or availability from the user request.', 'Use the exact current URL unless another URL was explicitly supplied.', 'Explain the polling interval and request approval before creating the recurring monitor.', 'Use monitor.run for an immediate verified check.', 'Never claim monitoring of authenticated or dynamically rendered private content through the public fetch monitor.'],
+  },
+  {
+    id: 'comprehension', title: 'Understand & create',
+    description: 'Explain, summarize, translate, rewrite, teach, quiz, and draft from grounded page content.',
+    triggers: [/\b(explain|understand|summari[sz]e|important points|rewrite|translate|vocabulary|flashcards?|quiz|study|teach|socratic|draft|reply|linkedin|content ideas?|paper|document|pdf|invoice|notes?|action items?)\b/i],
+    namespaces: ['extract', 'page', 'accessibility', 'tab'],
+    tools: ['extract.article', 'extract.visible_text', 'extract.tables', 'extract.pdf', 'extract.document', 'extract.metadata', 'page.get_selection', 'page.get_headings', 'tab.list'],
+    recipe: ['Use selected text when present; otherwise use observed page.content or the matching structured extractor.', 'Ground every output in that content.', 'Transform it into the requested format without inventing facts.', 'For follow-ups, preserve the recent conversation context.'],
+  },
+  {
+    id: 'research', title: 'Research & compare',
+    description: 'Search, open sources, extract facts, and compare evidence.',
+    triggers: [/\b(research|compare|comparison|find out|look up|investigate|sources?|prices?|options?|best)\b/i],
+    namespaces: ['search', 'extract', 'page', 'tab', 'navigation', 'task', 'assert'],
+    tools: ['task.search', 'extract.search_results', 'search.open_result', 'extract.article', 'extract.product', 'page.get_visible_text', 'page.get_links', 'tab.create', 'tab.activate'],
+    recipe: ['Search once with task.search.', 'Extract results and open the strongest source.', 'Read facts with extract.*.', 'Compare evidence across stable tab IDs.', 'Finish only when the latest observations support the answer.'],
+  },
+  {
+    id: 'shopping', title: 'Shopping & decisions',
+    description: 'Compare products, prices, reviews, value, travel, and other options across sources.',
+    triggers: [/\b(shop|shopping|product|laptop|phone|price|cheapest|value|reviews?|complaints?|worth buying|flight|hotel|itinerary|restaurant|recommend|choose|decision|trade-?offs?)\b/i],
+    namespaces: ['extract', 'search', 'page', 'tab', 'task'],
+    tools: ['extract.product', 'extract.structured_data', 'extract.article', 'extract.search_results', 'task.search', 'tab.list', 'page.get_visible_text'],
+    recipe: ['Identify the comparison criteria from the request.', 'Read each option from its own stable tab and preserve price/currency/source.', 'Separate verified specifications from opinions.', 'Recommend only after explaining trade-offs and uncertainty.'],
+  },
+  {
+    id: 'forms', title: 'Forms & structured input',
+    description: 'Inspect, fill, validate, and safely submit forms.',
+    triggers: [/\b(form|fill|sign up|register|checkout|application|address|email field|login|submit)\b/i],
+    namespaces: ['forms', 'interaction', 'locator', 'element', 'accessibility', 'task', 'assert', 'wait'],
+    tools: ['forms.get_fields', 'forms.get_required_fields', 'forms.autofill', 'forms.validate', 'forms.get_errors', 'forms.submit', 'task.find_and_type', 'locator.by_label', 'interaction.select'],
+    recipe: ['Inspect required fields.', 'Fill all known values together with forms.autofill.', 'Validate and read errors.', 'Ask for missing information only if it cannot be discovered.', 'Propose submit only after validation; Vastra asks for approval.'],
+  },
+  {
+    id: 'interaction', title: 'Reliable page interaction',
+    description: 'Find controls semantically and interact without brittle guesses.',
+    triggers: [/\b(click|press|choose|select|type|enter|toggle|check|uncheck|button|field|control)\b/i],
+    namespaces: ['task', 'semantic', 'locator', 'interaction', 'element', 'accessibility', 'wait', 'assert', 'recovery'],
+    tools: ['task.find_and_click', 'task.find_and_type', 'semantic.find_action', 'locator.by_role', 'locator.by_label', 'interaction.click', 'interaction.fill', 'wait.for_element_visible', 'recovery.reacquire_element'],
+    recipe: ['Prefer an observed elementId.', 'Otherwise use task.find_and_* with visible text.', 'Use accessible role/label as the next fallback.', 'After interaction, re-observe and verify.', 'If detached, reacquire and change strategy.'],
+  },
+  {
+    id: 'extract', title: 'Page extraction',
+    description: 'Extract text, links, tables, articles, products, and metadata.',
+    triggers: [/\b(extract|summarize|summary|read|table|links?|article|product|data|information|headings?)\b/i],
+    namespaces: ['extract', 'page', 'accessibility', 'assert'],
+    tools: ['extract.visible_text', 'extract.links', 'extract.tables', 'extract.article', 'extract.product', 'page.get_headings', 'page.get_metadata'],
+    recipe: ['Choose the structured extractor that matches the page.', 'Use visible_text only when no structured extractor fits.', 'Return facts from tool results; never invent missing data.'],
+  },
+  {
+    id: 'tabs', title: 'Tabs & navigation',
+    description: 'Open, switch, organize, and navigate multiple tabs.',
+    triggers: [/\b(tabs?|open|visit|navigate|go to|switch|duplicate|pin|close|back|forward|reload)\b/i],
+    namespaces: ['tab', 'navigation', 'window', 'task', 'wait', 'assert'],
+    tools: ['tab.list', 'tab.create', 'tab.activate', 'tab.close', 'tab.duplicate', 'navigation.go', 'navigation.back', 'navigation.reload', 'task.open', 'wait.for_load'],
+    recipe: ['List tabs when the target may already be open.', 'Create or activate the exact tab.', 'Navigate and wait for load.', 'Track each tab by stable ID.', 'Verify URL/title before finishing.'],
+  },
+  {
+    id: 'files', title: 'Downloads & uploads',
+    description: 'Manage downloads and user-approved file selection.',
+    triggers: [/\b(download|upload|file|attachment|save as)\b/i],
+    namespaces: ['downloads', 'uploads', 'task', 'wait', 'assert'],
+    tools: ['downloads.list', 'downloads.start', 'downloads.wait_for_complete', 'uploads.select_file', 'task.download', 'task.upload'],
+    recipe: ['Inspect the target and file state.', 'Request approval before download/upload side effects.', 'Wait for completion and verify filename/state.'],
+  },
+  {
+    id: 'media', title: 'Media control',
+    description: 'Control and understand video/audio using metadata, transcripts, and chapters.',
+    triggers: [/\b(video|youtube|audio|podcast|media|play|pause|mute|volume|seek|transcript|captions?|chapters?|timestamps?|arguments?)\b/i],
+    namespaces: ['media', 'page', 'wait'],
+    tools: ['media.get_metadata', 'media.get_transcript', 'media.get_chapters', 'media.list', 'media.play', 'media.pause', 'media.set_volume', 'media.mute', 'media.unmute'],
+    recipe: ['For understanding, read metadata plus transcript before answering.', 'Use chapters or transcript timing for timestamps.', 'For playback control, list media and use its zero-based index.', 'Verify state after any control action.', 'If captions are unavailable, state the limitation and use visual evidence only when requested.'],
+  },
+  {
+    id: 'browser_data', title: 'Bookmarks & history',
+    description: 'Read and manage bookmarks, history, cookies, and browser data.',
+    triggers: [/\b(bookmark|history|cookie|cache|browsing data|storage)\b/i],
+    namespaces: ['bookmarks', 'history', 'cookies', 'storage', 'browser'],
+    tools: ['bookmarks.list', 'bookmarks.add', 'history.list', 'history.search', 'browser.clear_cache', 'browser.clear_cookies'],
+    recipe: ['Read current data before changing it.', 'Use exact URL/title/query values.', 'Destructive or private-data actions require approval.'],
+  },
+  {
+    id: 'diagnostics', title: 'Diagnostics & recovery',
+    description: 'Inspect errors, security, performance, and recover a broken page.',
+    triggers: [/\b(debug|diagnose|broken|error|failed|slow|performance|security|console|recover|not working)\b/i],
+    namespaces: ['diagnostics', 'console', 'performance', 'security', 'recovery', 'page', 'assert'],
+    tools: ['diagnostics.check_page', 'console.get_errors', 'performance.get_metrics', 'security.get_state', 'recovery.refresh_page', 'recovery.reacquire_element'],
+    recipe: ['Inspect diagnostics and console errors in parallel.', 'Check page state and security/performance when relevant.', 'Apply one recovery action.', 'Re-observe and verify the failure is gone.'],
+  },
+  {
+    id: 'trust', title: 'Trust, safety & verification',
+    description: 'Fact-check claims, trace sources, identify scams/privacy risks, and calibrate confidence.',
+    triggers: [/\b(fact[- ]?check|verify|source verification|original source|reliable|claim|confirmed|uncertain|unsupported|hallucination|confidence|scam|suspicious|privacy|personal information|permissions?|risk|security issues?)\b/i],
+    namespaces: ['extract', 'search', 'security', 'page', 'tab', 'task'],
+    tools: ['extract.article', 'extract.links', 'extract.structured_data', 'task.search', 'security.get_state', 'security.get_warnings', 'page.get_metadata', 'tab.list'],
+    recipe: ['List the concrete claims or risks.', 'Trace each important claim to observed primary or authoritative evidence.', 'Cross-check with independent sources.', 'Separate confirmed, uncertain, contradicted, and unsupported items.', 'Explain confidence from evidence quality and agreement.'],
+  },
+  {
+    id: 'data', title: 'Structured data & analysis',
+    description: 'Extract, calculate, clean, compare, organize, and convert page data.',
+    triggers: [/\b(calculate|total|tax|shipping|table|json|csv|structured data|numbers?|analy[sz]e data|convert|duplicates?|categories|relationships?|map of)\b/i],
+    namespaces: ['extract', 'page', 'tab'],
+    tools: ['extract.tables', 'extract.structured_data', 'extract.json_ld', 'extract.visible_text', 'page.get_tables', 'tab.list'],
+    recipe: ['Extract structured values before calculating.', 'Keep units, currencies, labels, and source tabs attached.', 'Show assumptions for derived values.', 'Return the exact requested schema or organization.'],
+  },
+  {
+    id: 'web_audit', title: 'Web quality audit',
+    description: 'Review accessibility, responsive behavior, performance, SEO, UI, and conversion strategy.',
+    triggers: [/\b(accessib|responsive|mobile|performance|loading slowly|seo|design critique|ui|conversion|landing page|a\/b test|marketing analysis)\b/i],
+    namespaces: ['accessibility', 'performance', 'page', 'screenshot', 'security', 'console'],
+    tools: ['accessibility.get_snapshot', 'accessibility.get_landmarks', 'accessibility.get_headings', 'performance.get_metrics', 'performance.get_navigation_timing', 'console.get_errors', 'screenshot.capture', 'page.get_metadata'],
+    recipe: ['Collect the relevant semantic, visual, performance, or metadata evidence.', 'Report user-visible impact before implementation detail.', 'Distinguish measured findings from heuristic suggestions.', 'Prioritize fixes by severity and effort.'],
+  },
+  {
+    id: 'multi_model', title: 'Multi-model verification',
+    description: 'Route reasoning and vision separately, then use an independent model review.',
+    triggers: [/\b(multi[- ]?model|best ai|two models|five models|ai debate|research panel|models? agree|models? disagree|ai consensus|second opinion|self[- ]?critique|another ai|verify it|benchmark models?|cheapest model|fastest model)\b/i],
+    namespaces: ['extract', 'page', 'tab', 'task'],
+    tools: ['extract.article', 'page.get_visible_text', 'tab.list', 'task.search'],
+    recipe: ['Use the configured specialized lanes: Gemma reasoning and Gemini Flash-Lite planning/vision.', 'Gather shared evidence once.', 'Produce a candidate answer.', 'Run the other configured model as an independent verifier.', 'Report agreements, disagreements, corrections, and limitations; never pretend unconfigured Claude/GPT access.'],
+  },
+  {
+    id: 'visual', title: 'Visual & scrolling',
+    description: 'Capture screenshots and navigate long pages.',
+    triggers: [/\b(screenshot|capture|scroll|top|bottom|visual|image of page)\b/i],
+    namespaces: ['screenshot', 'scroll', 'page', 'element'],
+    tools: ['screenshot.capture', 'scroll.down', 'scroll.to_bottom', 'scroll.to_element', 'page.get_dimensions'],
+    recipe: ['Scroll only when the target is outside the viewport.', 'Use scroll.to_element for known controls.', 'Capture after the desired state is visible.'],
+  },
+]);
+
+const GENERAL_SKILL = Object.freeze({
+  id: 'general', title: 'General browser task',
+  description: 'Observe, use the smallest high-level tool, and verify.',
+  namespaces: ['task', 'tab', 'navigation', 'page', 'semantic', 'locator', 'interaction', 'wait', 'assert', 'diagnostics', 'recovery'],
+  tools: CORE_TOOL_NAMES,
+  recipe: ['Observe the active tab.', 'Choose one high-level predefined tool.', 'Execute at most four independent actions.', 'Re-observe and verify before finishing.'],
+});
+
+function selectAgentSkills(goal) {
+  const text = String(goal || '');
+  const scored = SKILLS.map((skill) => ({
+    skill,
+    score: skill.triggers.reduce((count, pattern) => count + (pattern.test(text) ? 1 : 0), 0),
+  })).filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
+  return scored.length ? scored.slice(0, 2).map((item) => item.skill) : [GENERAL_SKILL];
+}
+
+function unique(items) {
+  return [...new Set(items)];
+}
+
+function buildAgentSkillContext(goal, capabilityEntries = []) {
+  const skills = selectAgentSkills(goal);
+  const available = new Set(capabilityEntries.map((entry) => entry.command));
+  const hasCatalog = available.size > 0;
+  const preferredNames = unique([...CORE_TOOL_NAMES, ...skills.flatMap((skill) => skill.tools)]);
+  const predefined = preferredNames
+    .filter((command) => (!hasCatalog || available.has(command)) && TOOL_CARDS[command])
+    .map((command) => ({ command, ...TOOL_CARDS[command] }));
+  const namespaces = new Set(unique([...GENERAL_SKILL.namespaces, ...skills.flatMap((skill) => skill.namespaces)]));
+  const additional = capabilityEntries
+    .filter((entry) => namespaces.has(entry.namespace) && !preferredNames.includes(entry.command))
+    .slice(0, 90);
+  return {
+    skills,
+    predefined,
+    additional,
+    prompt: [
+      `ACTIVE SKILLS: ${skills.map((skill) => `${skill.title} (${skill.id})`).join(' + ')}`,
+      ...skills.map((skill) => `SKILL ${skill.id}: ${skill.description}\nRECIPE: ${skill.recipe.map((step, index) => `${index + 1}. ${step}`).join(' ')}`),
+      `PREDEFINED TOOLS (prefer these exact calls):\n${predefined.map((tool) => `- ${tool.command} ${tool.args} — ${tool.purpose}`).join('\n')}`,
+      additional.length ? `ADDITIONAL RELEVANT COMMANDS (use only if needed):\n${additional.map((entry) => entry.command).join(', ')}` : '',
+    ].filter(Boolean).join('\n\n'),
+  };
+}
+
+export {
+  CORE_TOOL_NAMES,
+  GENERAL_SKILL,
+  SKILLS,
+  TOOL_CARDS,
+  buildAgentSkillContext,
+  selectAgentSkills,
+};

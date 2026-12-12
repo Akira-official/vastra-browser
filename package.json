@@ -1,0 +1,202 @@
+{
+  "name": "vastra-browser",
+  "version": "1.16.0",
+  "private": true,
+  "type": "module",
+  "description": "Vastra — a calm, beautiful, productivity-first browser.",
+  "author": "Rudranshu Ray Chandra (Vyoma Group)",
+  "main": "electron/main/index.cjs",
+  "scripts": {
+    "dev": "concurrently -k -n VITE,ELECTRON -c cyan,magenta \"npm:dev:vite\" \"npm:dev:electron\"",
+    "dev:vite": "vite",
+    "dev:electron": "wait-on tcp:5173 && cross-env NODE_ENV=development electron .",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs tests/*.test.cjs",
+    "test:helix-live": "node scripts/helix-runtime-smoke.mjs",
+    "test:helix-background": "node scripts/helix-background-research-smoke.mjs",
+    "test:helix-content": "node scripts/helix-content-smoke.mjs",
+    "test:helix-youtube": "node scripts/helix-youtube-quick-smoke.mjs",
+    "test:real-world": "node scripts/real-world-agent-smoke.mjs",
+    "check:imports": "node scripts/check-undefined-imports.mjs",
+    "check": "node --check electron/main/index.cjs && node --check electron/main/agent-server.cjs && node --check electron/main/agent-policy.cjs && node --check electron/main/agent-advanced.cjs && node --check electron/main/agent-ai.cjs && node --check electron/preload/index.cjs && node --check electron/preload/tab.cjs && node --check electron/main/updater.cjs && node --check electron/main/crash-guard.cjs && node --check electron/main/browser-import.cjs && node --check electron/main/google-web-account.cjs && node --check electron/main/google-home.cjs && node --check electron/main/ai-place.cjs && node --check electron/main/page-tools.cjs && node --check electron/main/speech.cjs && node --check mcp-server.cjs && npm run check:imports && npm run test && npm run build",
+    "preview": "vite preview",
+    "start": "electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run check && electron-builder --win --config.electronDist=node_modules/electron/dist",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "package": "npm run build && electron-packager . Vastra --platform=win32 --arch=x64 --out=dist-app --overwrite --icon=build/icon.ico --app-version=$npm_package_version --executable-name=Vastra --ignore=\"^/(src|public|node_modules/(.cache|electron|electron-builder|@electron-builder|app-builder-bin|app-builder-lib|7zip-bin)|dist-app|dist-installer|build|.claude|.git)\"",
+    "release:win": "npm run check && electron-builder --win --publish never --config.electronDist=node_modules/electron/dist && node scripts/prepare-release.mjs",
+    "test:google-signin": "electron scripts/google-signin-probe.cjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/yellowtail": "^5.3.0",
+    "@uiw/react-codemirror": "^4.25.12",
+    "electron-updater": "^6.8.11",
+    "framer-motion": "^11.11.17",
+    "lucide-react": "^0.456.0",
+    "pdfjs-dist": "^5.4.149",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "yauzl": "^3.4.0",
+    "zustand": "^4.5.7"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.0.2",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.0.3",
+    "autoprefixer": "^10.5.2",
+    "concurrently": "^9.2.3",
+    "cross-env": "^7.0.3",
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3",
+    "png-to-ico": "^3.0.2",
+    "postcss": "^8.5.16",
+    "tailwindcss": "^3.4.15",
+    "vite": "^8.1.4",
+    "wait-on": "^9.0.10"
+  },
+  "allowScripts": {
+    "electron@43.4.0": true
+  },
+  "build": {
+    "appId": "com.vastra.browser",
+    "productName": "Vastra",
+    "copyright": "Copyright © 2026 Vastra",
+    "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "loadBrowserProcessSpecificV8Snapshot": false,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "icon": "build/icon.png",
+    "directories": {
+      "output": "dist-installer",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "mcp-server.cjs",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json",
+      "!**/*.map",
+      "!node_modules/**/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!node_modules/**/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/{.DS_Store,.git,.hg,.svn,CVS,RCS,SCCS,.gitignore,.gitattributes}"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Vastra-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vastra",
+      "menuCategory": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "uninstallDisplayName": "Vastra",
+      "artifactName": "Vastra-Setup-${version}.${ext}",
+      "differentialPackage": true
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": true
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Network;WebBrowser;",
+      "icon": "build/icon.png",
+      "desktop": {
+        "entry": {
+          "Name": "Vastra",
+          "Comment": "Browse beyond — calm, focused browsing.",
+          "Categories": "Network;WebBrowser;",
+          "MimeType": "text/html;text/xml;application/xhtml+xml;application/xml;application/rdf+xml;image/gif;image/jpeg;image/png;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;x-scheme-handler/chrome;video/webm;application/x-xpinstall;"
+        }
+      },
+      "maintainer": "Vyoma Group <hello@vastra.app>",
+      "synopsis": "A calm, productivity-first browser"
+    },
+    "protocols": [
+      {
+        "name": "Web (http)",
+        "schemes": [
+          "http",
+          "https"
+        ]
+      },
+      {
+        "name": "Vastra internal",
+        "schemes": [
+          "vastra"
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://vastra.vyomagroup.online/releases",
+        "channel": "latest"
+      }
+    ]
+  },
+  "homepage": "https://vastra.vyomagroup.online",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Akira-official/vastra-browser.git"
+  }
+}

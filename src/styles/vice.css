@@ -1,0 +1,124 @@
+/* Vice — signature neon-sunset theme (see src/features/theme/vice.js).
+   Active when <html> has .theme-vice. Options add .vice-fonts, .vice-motion
+   and .vice-scan. Colors come from --vice-a (neon), --vice-b (its gradient
+   partner), --vice-c (ocean teal) and --vice-glow (0–1). */
+
+:root {
+  /* Defaults so Vice previews render while another theme is on. */
+  --vice-a: 255 46 147;
+  --vice-b: 255 140 66;
+  --vice-c: 34 225 214;
+  --vice-glow: 0.6;
+}
+
+.theme-vice {
+  --vice-grad: linear-gradient(100deg, rgb(var(--vice-a)), rgb(var(--vice-b)));
+  --vice-glow-px: calc(var(--vice-glow) * 18px);
+}
+
+.theme-vice ::selection { background: rgb(var(--vice-a) / 0.45); color: #fff; }
+
+/* Window chrome: a faint sunset wash. `fixed` keeps the sidebar, toolbar and
+   frame on one continuous gradient instead of each painting its own. */
+.theme-vice .bg-frame {
+  background-image:
+    radial-gradient(120% 70% at 0% 0%, rgb(var(--vice-a) / 0.16), transparent 55%),
+    radial-gradient(80% 60% at 100% 0%, rgb(var(--vice-b) / 0.10), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgb(var(--vice-c) / 0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Solid accent fills become the neon gradient with a soft glow. */
+.theme-vice .bg-accent {
+  background-image: var(--vice-grad);
+}
+.theme-vice button.bg-accent,
+.theme-vice a.bg-accent {
+  box-shadow: 0 0 var(--vice-glow-px) rgb(var(--vice-a) / calc(var(--vice-glow) * 0.55));
+}
+.theme-vice .text-accent {
+  text-shadow: 0 0 calc(var(--vice-glow) * 12px) rgb(var(--vice-a) / 0.55);
+}
+.theme-vice .border-accent {
+  box-shadow: 0 0 calc(var(--vice-glow) * 14px) rgb(var(--vice-a) / calc(var(--vice-glow) * 0.45));
+}
+
+/* Neon scrollbars */
+.theme-vice ::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, rgb(var(--vice-a) / 0.55), rgb(var(--vice-c) / 0.45));
+  background-clip: padding-box;
+}
+
+/* Headings: tall poster lettering; italic accents: neon script. */
+.vice-fonts .font-serif-display {
+  font-family: 'Bebas Neue', 'Inter', ui-sans-serif, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.035em;
+}
+.vice-fonts .font-serif-display.italic,
+.vice-fonts .vice-script {
+  font-family: 'Yellowtail', 'Brush Script MT', cursive;
+  font-size: 1.12em;
+  letter-spacing: 0;
+  padding: 0 0.14em 0.08em;
+  background-image: var(--vice-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 calc(var(--vice-glow) * 10px) rgb(var(--vice-a) / 0.65));
+}
+/* Script text outside .vice-fonts (theme previews) */
+.vice-script-always {
+  font-family: 'Yellowtail', 'Brush Script MT', cursive;
+}
+
+/* Home backdrop */
+.vice-home-glow {
+  background-image:
+    radial-gradient(60% 40% at 15% 85%, rgb(var(--vice-a) / 0.10), transparent 70%),
+    radial-gradient(50% 40% at 90% 70%, rgb(var(--vice-c) / 0.08), transparent 70%);
+}
+.vice-backdrop-fade {
+  background: linear-gradient(180deg, rgb(var(--bg) / 0) 0%, rgb(var(--bg) / 0) 70%, rgb(var(--bg) / 0.55) 84%, rgb(var(--bg)) 96%);
+}
+
+.vice-backdrop .vice-twinkle,
+.vice-backdrop .vice-pulse,
+.vice-backdrop .vice-sun,
+.vice-backdrop .vice-shimmer rect,
+.vice-backdrop .vice-sway,
+.vice-backdrop .vice-neon { animation: none; }
+
+.vice-motion .vice-backdrop .vice-twinkle { animation: vice-twinkle 3.8s ease-in-out infinite; }
+.vice-motion .vice-backdrop .vice-pulse { animation: vice-pulse 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.vice-motion .vice-backdrop .vice-sun { animation: vice-sun 16s ease-in-out infinite; }
+.vice-motion .vice-backdrop .vice-shimmer rect { animation: vice-shimmer 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.vice-motion .vice-backdrop .vice-sway { animation: vice-sway 7s ease-in-out infinite; }
+.vice-motion .vice-backdrop .vice-neon { animation: vice-neon 5s steps(1, end) infinite; }
+
+@keyframes vice-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+@keyframes vice-pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes vice-sun { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
+@keyframes vice-shimmer { 0%, 100% { transform: scaleX(1); opacity: 0.85; } 50% { transform: scaleX(0.82); opacity: 0.5; } }
+@keyframes vice-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes vice-neon { 0%, 86%, 92%, 100% { opacity: 1; } 88%, 94% { opacity: 0.25; } }
+
+.reduce-motion .vice-backdrop * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .vice-backdrop * { animation: none !important; } }
+
+/* Scanlines over the window chrome (web pages draw above this layer). */
+.vice-scan #root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.10) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+.vice-scan:not(.dark) #root::after {
+  background: repeating-linear-gradient(0deg, rgb(80 0 60 / 0.05) 0 1px, transparent 1px 3px);
+}

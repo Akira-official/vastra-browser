@@ -1,0 +1,40 @@
+{
+  "manifest_version": 2,
+  "name": "Vastra Helix page reader",
+  "version": "1.3",
+  "description": "Lets Helix read the page you ask it about. Runs only when you ask.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "helix@vastra.online"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "bg.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "Readability-readerable.js",
+        "Readability.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "permissions": [
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "geckoViewAddons"
+  ]
+}

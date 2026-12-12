@@ -1,0 +1,20 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+*.keystore
+!debug.keystore
+*.log
+keystore/
+keystore.properties
+
+# QA screenshots and dumps from the test phone (personal data)
+qa/**/*.png
+qa/**/*.jpg
+qa/v2/
+qa/comet/
+qa/setup/

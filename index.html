@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' app:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' app: data: blob: https:; media-src 'self' app: data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>Vastra — Browse Beyond</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- No inline load handler: the local app CSP intentionally allows no
+         inline script. System fonts remain the instant-paint fallback. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" />
+    </noscript>
+    <style>
+      /* Paint a calm cream background instantly so the user never sees
+         a blank flash before the JS bundle parses. */
+      html, body { background: #F8F4EF; margin: 0; }
+      #root:empty::before {
+        content: "";
+        position: fixed; inset: 0;
+        background:
+          radial-gradient(60% 50% at 20% 10%, rgba(255, 200, 160, 0.45), transparent 60%),
+          radial-gradient(60% 60% at 80% 20%, rgba(255, 220, 200, 0.35), transparent 60%),
+          #F8F4EF;
+      }
+    </style>
+  </head>
+  <body class="bg-app text-app antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

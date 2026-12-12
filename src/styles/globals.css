@@ -1,0 +1,397 @@
+/* Fonts are linked from index.html with a non-blocking pattern so the
+   renderer can paint immediately. System fonts are the fallback. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Vastra theme tokens -------------------------------------------------- */
+:root {
+  --bg: 248 244 239;            /* #F8F4EF — warm cream */
+  --surface: 251 250 248;
+  --card: 255 255 254;
+  --elevated: 255 255 255;
+  --border: 224 222 217;
+  --muted: 239 237 233;
+  --subtle: 112 108 101;
+  --ink: 29 29 28;
+  --ink-soft: 91 89 85;
+  --accent: 249 115 22;         /* #F97316 — orange */
+  --accent-soft: 254 233 218;
+  --accent-fg: 255 255 255;
+  --frame: 231 225 216;         /* window frame around the page card */
+}
+
+.dark {
+  --bg: 11 16 32;               /* #0B1020 */
+  --surface: 16 22 42;
+  --card: 18 26 43;             /* #121A2B */
+  --elevated: 24 32 54;
+  --border: 36 47 76;
+  --muted: 21 29 50;
+  --subtle: 138 146 170;
+  --ink: 235 240 252;
+  --ink-soft: 169 178 200;
+  --accent: 139 92 246;         /* #8B5CF6 */
+  --accent-soft: 47 35 86;
+  --accent-fg: 255 255 255;
+  --frame: 7 10 22;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--ink));
+  background: rgb(var(--bg));
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button { font-family: inherit; }
+
+:where(button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--accent) / 0.65);
+  outline-offset: 2px;
+}
+
+/* --- Smoothness polish ---------------------------------------------------
+   Cheap, safe GPU/paint hints for a consistently fluid (high-refresh) feel
+   without touching any layout or behavior. */
+* { -webkit-tap-highlight-color: transparent; }
+/* Promote the full-screen wallpaper to its own compositor layer so it never
+   triggers a repaint of the cards floating above it. */
+.wallpaper-layer {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--subtle) / .5); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Region for window drag */
+.drag-region { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+/* Subtle glass for popovers */
+.glass {
+  background: rgb(var(--elevated) / 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Decorative gradients used on dashboards */
+.bg-vastra-aurora {
+  background-image:
+    radial-gradient(80% 60% at 100% 0%, rgb(var(--accent) / 0.18), transparent 60%),
+    radial-gradient(70% 70% at 0% 100%, rgb(var(--accent) / 0.10), transparent 60%);
+}
+
+.bg-vastra-mesh {
+  background-image:
+    radial-gradient(60% 50% at 20% 10%, rgb(255 200 160 / 0.45), transparent 60%),
+    radial-gradient(60% 60% at 80% 20%, rgb(255 220 200 / 0.35), transparent 60%),
+    radial-gradient(50% 60% at 50% 100%, rgb(255 180 140 / 0.25), transparent 60%);
+}
+
+.dark .bg-vastra-mesh {
+  background-image:
+    radial-gradient(60% 50% at 20% 10%, rgb(139 92 246 / 0.20), transparent 60%),
+    radial-gradient(60% 60% at 80% 20%, rgb(99 102 241 / 0.18), transparent 60%),
+    radial-gradient(50% 60% at 50% 100%, rgb(56 189 248 / 0.12), transparent 60%);
+}
+
+/* Focus ring */
+.focus-ring {
+  outline: 2px solid rgb(var(--accent) / 0.4);
+  outline-offset: 2px;
+}
+
+/* Typography helpers */
+.font-serif-display { font-family: 'Instrument Serif', ui-serif, Georgia, serif; }
+.text-balance { text-wrap: balance; }
+
+/* Card */
+.v-card {
+  background: rgb(var(--card));
+  border: 1px solid rgb(var(--border) / 0.7);
+  border-radius: 1rem;
+}
+
+/* Bento widget tiles on Home: rounder, softly lit from the top edge. */
+.v-widget {
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%),
+    rgb(var(--card));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+}
+.v-widget-icon {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 8px;
+  background: rgb(var(--accent) / 0.14); color: rgb(var(--accent));
+}
+
+/* When the home screen has a wallpaper, float the cards as frosted glass so
+   the wallpaper shows through subtly — matching the premium reference look.
+   Scoped to .home-wallpaper so no other page is affected. */
+.home-wallpaper .v-card {
+  background: rgb(var(--card) / 0.72);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-color: rgb(255 255 255 / 0.35);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+.dark .home-wallpaper .v-card {
+  background: rgb(var(--card) / 0.62);
+  border-color: rgb(255 255 255 / 0.08);
+}
+/* Frost the home search pill + quick-link tiles too (they use bg-card). */
+.home-wallpaper .bg-card {
+  background: rgb(var(--card) / 0.78);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Pill button */
+.v-pill {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .5rem .85rem;
+  border-radius: 999px;
+  background: rgb(var(--card));
+  border: 1px solid rgb(var(--border));
+  color: rgb(var(--ink));
+  transition: background-color 150ms ease, transform 150ms ease, border-color 150ms ease;
+}
+.v-pill:hover { background: rgb(var(--muted)); }
+
+/* Subtle keyboard-shortcut pill */
+.kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem;
+  border-radius: .35rem; font-size: .7rem;
+  background: rgb(var(--muted));
+  border: 1px solid rgb(var(--border));
+  color: rgb(var(--ink-soft));
+}
+
+/* --- Layout density + accessibility text size ----------------------------
+   Density sets the base UI font size (--ui-font); the accessibility slider
+   sets a multiplier (--font-scale). Both compose into the root font-size so
+   they never fight each other. Because the whole app is rem-based, this
+   rescales the entire UI cleanly. */
+html {
+  font-size: calc(var(--ui-font, 16px) * var(--font-scale, 1));
+}
+.density-comfortable { --ui-font: 16px; }
+.density-balanced    { --ui-font: 15px; }
+.density-compact     { --ui-font: 14px; }
+
+/* --- Toolbar style -------------------------------------------------------- */
+.toolbar-compact .v-addressbar { height: 2.25rem; }
+.toolbar-compact .v-addressbar input { font-size: 12px; }
+.toolbar-minimal .v-toolbar-hint { display: none !important; }
+
+/* --- Accessibility: reduce motion & high contrast ------------------------ */
+.reduce-motion * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.high-contrast {
+  --border: 120 110 98;
+  --ink-soft: 60 56 50;
+}
+.high-contrast.dark {
+  --border: 150 160 185;
+  --ink-soft: 205 212 228;
+}
+
+/* Always-visible keyboard focus ring (Accessibility). */
+.always-focus-ring :focus {
+  outline: 2px solid rgb(var(--accent) / 0.75) !important;
+  outline-offset: 2px !important;
+}
+
+/* Composite controls such as the Home/Incognito search pills render their
+   keyboard focus on the rounded parent. Never draw a second rectangular ring
+   through the middle of the pill—even when the accessibility preference above
+   is enabled. The parent border remains clearly visible and high contrast. */
+[data-composite-input="true"]:focus,
+[data-composite-input="true"]:focus-visible,
+.always-focus-ring [data-composite-input="true"]:focus {
+  outline: none !important;
+}
+
+/* =========================================================================
+   SLATE THEME
+   A calm, cool, professional dark theme — Chrome simplicity + Arc elegance.
+   This is a PURE restyle: it only re-tints the design tokens and softens
+   surfaces/shadows/glass. It's scoped entirely to `.theme-slate` (applied
+   alongside `.dark`) so no other theme, layout, or behavior is affected.
+   Because every component reads these CSS variables via Tailwind, retinting
+   the tokens recolors the whole UI with zero structural changes.
+   ========================================================================= */
+.theme-slate {
+  --bg: 18 21 28;            /* #12151C — deep, calm slate (not crushed black) */
+  --surface: 22 26 34;       /* #161A22 */
+  --card: 26 31 40;          /* #1A1F28 */
+  --elevated: 33 39 50;      /* #212732 */
+  --border: 44 51 64;        /* #2C3340 — quiet, subtle borders */
+  --muted: 29 34 44;         /* #1D222C */
+  --subtle: 132 142 160;
+  --ink: 226 231 240;        /* #E2E7F0 — soft white, easy on the eyes */
+  --ink-soft: 150 158 174;   /* #969EAE — muted secondary text */
+  --frame: 13 15 20;
+}
+
+/* Calmer mesh when "Gradient" is chosen in Slate (cool, low-contrast). */
+.theme-slate .bg-vastra-mesh {
+  background-image:
+    radial-gradient(70% 55% at 25% 0%,  rgb(70 84 112 / 0.20), transparent 62%),
+    radial-gradient(60% 60% at 85% 12%, rgb(52 63 88 / 0.16), transparent 62%),
+    radial-gradient(62% 70% at 50% 100%, rgb(28 35 52 / 0.22), transparent 60%);
+}
+
+/* Flatter, more elegant cards — subtle borders, gentle (non-glowing) depth. */
+.theme-slate .v-card { border-color: rgb(var(--border) / 0.55); }
+
+/* Softer glassmorphism on the home dashboard (less blur, lower opacity). */
+.theme-slate .home-wallpaper .v-card {
+  background: rgb(var(--card) / 0.62);
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  border-color: rgb(255 255 255 / 0.05);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.16);
+}
+.theme-slate .home-wallpaper .bg-card {
+  background: rgb(var(--card) / 0.66);
+  backdrop-filter: blur(16px) saturate(115%);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+}
+
+/* Quieter popover glass. */
+.theme-slate .glass {
+  background: rgb(var(--elevated) / 0.78);
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+}
+
+/* Tone down the heavy "pop"/glow shadows into clean, soft elevation. */
+.theme-slate .shadow-pop  { box-shadow: 0 12px 32px rgb(0 0 0 / 0.22) !important; }
+.theme-slate .shadow-soft { box-shadow: 0 1px 2px rgb(0 0 0 / 0.10), 0 6px 16px rgb(0 0 0 / 0.10) !important; }
+
+/* Pills/keys read as calm, native surfaces. */
+.theme-slate .v-pill { border-color: rgb(var(--border) / 0.7); }
+.theme-slate .kbd    { background: rgb(var(--muted) / 0.8); }
+
+/* ── Paper & ink texture ───────────────────────────────────────────────────
+   Vastra's chrome sits on paper, like every Vyoma Group surface. Two fixed,
+   click-through layers over the app UI (web pages render in their own native
+   views above this, so sites are never tinted):
+     1. #root::before — paper mottling + fibres
+     2. #root::after  — fine film grain
+   Light themes multiply warm fibres into the page; dark themes (Dark, Slate,
+   night Clock) lift a faint grain with soft-light so it reads as ink on card,
+   never as noise. Turned off for forced colours and print. */
+#root::before,
+#root::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+#root::before {
+  opacity: .75;
+  mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .012' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 600px 600px, 300px 300px;
+}
+#root::after {
+  opacity: .32;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch' seed='11'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-.6'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-.6'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+/* Dark themes: ink-on-card. Fibres lighten softly instead of darkening. */
+.dark #root::before {
+  opacity: .5;
+  mix-blend-mode: soft-light;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .012' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95  0 0 0 0 .88  0 0 0 0 .78  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9  0 0 0 0 .85  0 0 0 0 .8  0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+.dark #root::after { opacity: .22; }
+.theme-slate #root::after { opacity: .26; }
+@media print { #root::before, #root::after { display: none; } }
+@media (forced-colors: active) { #root::before, #root::after { display: none; } }
+.high-contrast #root::before, .high-contrast #root::after { display: none; }
+
+/* Scrolls, but never shows a bar (tab strip, chip rows). */
+.v-no-scrollbar { scrollbar-width: none; }
+.v-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* --- Home art (components/art/HomeArt.jsx) --------------------------------
+   Threads draw in once, the sun's rays breathe, stars twinkle, birds and
+   waves drift. All of it stops for reduced motion. */
+.vastra-art .art-draw {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: art-draw 2.4s cubic-bezier(.3,.7,.2,1) forwards;
+}
+.vastra-art .art-pulse  { animation: art-pulse 4.5s ease-in-out infinite; }
+.vastra-art .art-twinkle { animation: art-twinkle 3.6s ease-in-out infinite; }
+.vastra-art .art-float  { animation: art-float 6s ease-in-out infinite; }
+@keyframes art-draw    { to { stroke-dashoffset: 0; } }
+@keyframes art-pulse   { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes art-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .95; } }
+@keyframes art-float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.reduce-motion .vastra-art *,
+.vastra-art.art-static * { animation: none !important; stroke-dashoffset: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .vastra-art * { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* Google paid-plan ring around the profile picture (Google's 2026 blue
+   gradient for Google One / AI plans; Ultra gets a warmer sweep). */
+.v-plan-ring { background: conic-gradient(from 210deg, #1a73e8, #4285f4, #8ab4f8, #34a8eb, #1a73e8); }
+.v-plan-ring-ultra { background: conic-gradient(from 210deg, #4285f4, #a142f4, #f538a0, #fbbc04, #4285f4); }
+
+/* Google apps launcher: favorites wiggle gently while you edit them. */
+@keyframes v-wiggle { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+@media (prefers-reduced-motion: reduce) { [class*="v-wiggle"] { animation: none !important; } }

@@ -1,0 +1,159 @@
+[
+  {
+    "version": "1.1.1",
+    "date": "2026-11",
+    "title": "Vice & Today",
+    "highlights": [
+      [
+        "sparkle",
+        "Vice theme",
+        "The neon-sunset signature theme from Vastra for PC: four moods, glowing neon, retro fonts and a living sunset on Home. Menu → Themes."
+      ],
+      [
+        "check",
+        "Today on Home",
+        "Your tasks, the tabs you were just in and pages to pick back up, in one card. Tick tasks off or add one right there."
+      ]
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-11",
+    "title": "Themes & AI Place",
+    "highlights": [
+      [
+        "sparkle",
+        "AI Place",
+        "Your own ChatGPT, Gemini, Claude, Perplexity and Copilot, with your own logins. Menu → AI Place."
+      ],
+      [
+        "sparkle",
+        "Ask about this page",
+        "Summarise, explain simply or pull out the key points of any page in one tap."
+      ],
+      [
+        "layers",
+        "Compare answers",
+        "Ask two to four AIs the same thing; each answer opens in its own tab, grouped as Compare."
+      ],
+      [
+        "check",
+        "Select, then ask",
+        "Selected text now offers Explain, Translate and Reply, answered by your AI."
+      ],
+      [
+        "grid",
+        "Themes",
+        "The same themes as Vastra for PC: solid colours in dark and light, plus your own colour. Menu → Themes."
+      ],
+      [
+        "check",
+        "Peek",
+        "Hold a link and choose Peek to preview it in a floating card. Swipe it away, or open it as a tab."
+      ],
+      [
+        "shield",
+        "Sleeping tabs",
+        "Tabs you haven't opened for 30 minutes unload to save memory and battery, and reload when you open them."
+      ]
+    ]
+  },
+  {
+    "version": "1.0.3",
+    "date": "2026-11",
+    "title": "Fewer taps to update",
+    "highlights": [
+      [
+        "check",
+        "Updates without the extra question",
+        "From this version on, Vastra can install its updates without Android asking “Do you want to update this app?” each time."
+      ]
+    ]
+  },
+  {
+    "version": "1.0.2",
+    "date": "2026-11",
+    "title": "Smoother updates",
+    "highlights": [
+      [
+        "check",
+        "Back in one tap",
+        "After an update, a “Vastra is updated” notification opens Vastra right where you were."
+      ],
+      [
+        "shield",
+        "One less step",
+        "After you allow Vastra to install updates, it carries on by itself when you come back."
+      ]
+    ]
+  },
+  {
+    "version": "1.0.1",
+    "date": "2026-11",
+    "title": "Your first update",
+    "highlights": [
+      [
+        "check",
+        "Updates, delivered",
+        "This version arrived through Vastra's own updater: downloaded in the background, checked, and installed with your tabs kept."
+      ],
+      [
+        "sparkle",
+        "More time to tap",
+        "Messages with a button, like Edit after you save a bookmark, now stay on screen longer."
+      ]
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-11",
+    "title": "Vastra for Android is here",
+    "highlights": [
+      [
+        "news",
+        "A Home made for every day",
+        "Your shortcuts with real site icons, Jump back in, your day at a glance and news with pictures from trusted publishers."
+      ],
+      [
+        "research",
+        "Helix research",
+        "Ask anything: Helix searches the web, reads the best pages and writes one answer with sources you can tap."
+      ],
+      [
+        "sparkle",
+        "Helix on every page",
+        "Summarise, explain, translate or compare your open tabs, on your own AI key. Copy a key and Vastra connects it for you."
+      ],
+      [
+        "shield",
+        "Private by default",
+        "Ads and trackers blocked, HTTPS-only, private tabs behind your fingerprint, and no analytics. Ever."
+      ],
+      [
+        "layers",
+        "Firefox add-ons",
+        "Dark Reader, SponsorBlock, Bitwarden and more, reviewed by Mozilla. Something Chrome on Android can't do."
+      ],
+      [
+        "grid",
+        "Sites as apps",
+        "Install Instagram, X, Swiggy or any site on your Home screen. It opens full-screen in its own window."
+      ],
+      [
+        "key",
+        "Autofill that checks out for you",
+        "Saved addresses and cards fill checkout forms in one tap, right above the keyboard. Encrypted, never the CVV."
+      ],
+      [
+        "import",
+        "Bring your stuff",
+        "Import passwords and bookmarks from Chrome, keep bookmarks in folders and export them any time. PDFs from any app open right in Vastra."
+      ],
+      [
+        "scan",
+        "Little things",
+        "!yt and other search shortcuts, image search and Ask Helix about any picture, share as QR code, tab search, recently closed, address bar on top or bottom, and a tablet layout."
+      ]
+    ]
+  }
+]
